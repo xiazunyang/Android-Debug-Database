@@ -30,4 +30,6 @@ ext {
     compileSdk = 33
     targetSdk = 33
     minSdk = 14
+    libVersion = "1.0.7"
+    libGroupId = "com.amitshekhar.android"
 }

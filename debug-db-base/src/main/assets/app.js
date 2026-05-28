@@ -215,7 +215,7 @@ function inflateData(result){
            'bInfo': true,
            "bSort" : true,
            "scrollX": true,
-           "iDisplayLength": 10,
+           "iDisplayLength": 100,
            "dom": "Bfrtip",
             select: 'single',
             altEditor: true,     // Enable altEditor

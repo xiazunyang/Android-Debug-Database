@@ -42,13 +42,37 @@ public class DatabaseFileProvider {
         HashMap<String, Pair<File, String>> databaseFiles = new HashMap<>();
         try {
             for (String databaseName : context.databaseList()) {
-                String password = getDbPasswordFromStringResources(context, databaseName);
-                databaseFiles.put(databaseName, new Pair<>(context.getDatabasePath(databaseName), password));
+                File dbFile = context.getDatabasePath(databaseName);
+                if (dbFile.isDirectory()) {
+                    collectDbFiles(context, dbFile, databaseName, databaseFiles);
+                } else {
+                    String password = getDbPasswordFromStringResources(context, databaseName);
+                    databaseFiles.put(databaseName, new Pair<>(dbFile, password));
+                }
             }
         } catch (Exception e) {
             e.printStackTrace();
         }
         return databaseFiles;
+    }
+
+    private static void collectDbFiles(Context context,
+                                       File dir,
+                                       String prefix,
+                                       HashMap<String, Pair<File, String>> result) {
+        File[] entries = dir.listFiles();
+        if (entries == null) {
+            return;
+        }
+        for (File entry : entries) {
+            if (entry.isDirectory()) {
+                collectDbFiles(context, entry, prefix + "/" + entry.getName(), result);
+            } else if (entry.getName().endsWith(".db")) {
+                String key = prefix + "/" + entry.getName();
+                String password = getDbPasswordFromStringResources(context, entry.getName());
+                result.put(key, new Pair<>(entry, password));
+            }
+        }
     }
 
     private static String getDbPasswordFromStringResources(Context context, String name) {
